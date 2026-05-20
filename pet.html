@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>嘟嘟土豆</title>
+  <style>
+    :root {
+      --pet-size: 220px;
+      --ink: #243041;
+      --panel: rgba(255, 255, 255, 0.88);
+      --accent: #ff8a3d;
+      --accent-strong: #eb5e28;
+      --mint: #67c7a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: var(--ink);
+    }
+
+    body {
+      display: grid;
+      place-items: end center;
+      padding: 46px 18px 18px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .stage {
+      position: relative;
+      width: calc(var(--pet-size) + 90px);
+      height: calc(var(--pet-size) + 126px);
+      display: grid;
+      place-items: end center;
+      padding-bottom: 8px;
+    }
+
+    .pet-shell {
+      position: relative;
+      width: var(--pet-size);
+      height: var(--pet-size);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      filter: drop-shadow(0 16px 18px rgba(31, 41, 55, 0.18));
+    }
+
+    .pet-shell:active {
+      cursor: grabbing;
+    }
+
+    .pet-shell img,
+    .pet-shell video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      border-radius: 18px;
+    }
+
+    .pet-shell.interact-pop {
+      animation: pop 520ms ease;
+    }
+
+    .pet-shell.interact-wiggle {
+      animation: wiggle 620ms ease;
+    }
+
+    .pet-shell.interact-hop {
+      animation: hop 580ms cubic-bezier(.22, 1.15, .38, 1);
+    }
+
+    .placeholder {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .dog {
+      position: relative;
+      width: 74%;
+      height: 72%;
+      border-radius: 48% 48% 42% 42%;
+      background: linear-gradient(150deg, #ffe3bf 0%, #ffc47c 56%, #f39b44 100%);
+      box-shadow: inset -18px -20px 0 rgba(180, 87, 27, 0.12);
+    }
+
+    .dog::before,
+    .dog::after {
+      content: "";
+      position: absolute;
+      top: 8%;
+      width: 34%;
+      height: 48%;
+      border-radius: 54% 54% 62% 62%;
+      background: #8a5a38;
+      z-index: -1;
+    }
+
+    .dog::before {
+      left: -13%;
+      transform: rotate(-28deg);
+    }
+
+    .dog::after {
+      right: -13%;
+      transform: rotate(28deg);
+    }
+
+    .eye {
+      position: absolute;
+      top: 39%;
+      width: 9%;
+      height: 10%;
+      border-radius: 50%;
+      background: #293241;
+      box-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .eye.left {
+      left: 30%;
+    }
+
+    .eye.right {
+      right: 30%;
+    }
+
+    .snout {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 36%;
+      height: 26%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(255, 246, 232, 0.9);
+    }
+
+    .nose {
+      position: absolute;
+      left: 50%;
+      top: 17%;
+      width: 26%;
+      height: 22%;
+      transform: translateX(-50%);
+      border-radius: 48% 48% 54% 54%;
+      background: #293241;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      width: 40%;
+      height: 28%;
+      transform: translateX(-50%);
+      border-bottom: 3px solid #293241;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .bubble {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      max-width: min(300px, calc(100vw - 24px));
+      transform: translateX(-50%) translateY(-4px);
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 14px 32px rgba(31, 41, 55, 0.16);
+      color: #263241;
+      font-size: 14px;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 14px;
+      height: 14px;
+      transform: translateX(-50%) rotate(45deg);
+      background: var(--panel);
+      border-right: 1px solid rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .gear {
+      position: absolute;
+      right: 7px;
+      top: 46px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      color: #263241;
+      box-shadow: 0 10px 24px rgba(31, 41, 55, 0.15);
+      cursor: pointer;
+      opacity: 0.82;
+      transition: transform 160ms ease, opacity 160ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .gear:hover {
+      opacity: 1;
+      transform: rotate(22deg) scale(1.04);
+    }
+
+    .hover-actions {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--pet-size) + 6px);
+      display: flex;
+      gap: 8px;
+      max-width: calc(100% - 20px);
+      padding: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 0 12px 30px rgba(31, 41, 55, 0.14);
+      opacity: 0;
+      transform: translateX(-50%) translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(16px);
+    }
+
+    .stage:hover .hover-actions,
+    .stage:focus-within .hover-actions {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .action {
+      min-width: 48px;
+      max-width: 76px;
+      height: 32px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 11px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow: inset 0 -2px 0 rgba(129, 48, 18, 0.14);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+
+    .action:nth-child(2n) {
+      background: linear-gradient(135deg, var(--mint), #289f85);
+    }
+
+    .action:hover {
+      transform: translateY(-1px);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-7deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(3deg); }
+    }
+
+    @keyframes hop {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-18px); }
+      65% { transform: translateY(3px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="bubble" id="bubble"></div>
+    <button class="gear" id="gear" title="打开控制面板" aria-label="打开控制面板">⚙</button>
+    <div class="hover-actions" id="actions" aria-label="互动按钮"></div>
+    <section class="pet-shell" id="pet" aria-label="嘟嘟土豆桌宠"></section>
+  </main>
+
+  <script>
+    const pet = document.getElementById('pet');
+    const bubble = document.getElementById('bubble');
+    const actions = document.getElementById('actions');
+    const gear = document.getElementById('gear');
+    const stage = document.getElementById('stage');
+
+    let state = null;
+    let bubbleTimer = null;
+    let idleTimer = null;
+    let dragging = false;
+    let pointerDown = null;
+    let hasDragged = false;
+
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function currentAsset() {
+      return state?.assets?.find((asset) => asset.id === state.currentAssetId && asset.exists && asset.url);
+    }
+
+    function render(nextState) {
+      state = nextState;
+      document.documentElement.style.setProperty('--pet-size', `${state.petSize}px`);
+      renderMedia();
+      renderActions();
+      scheduleIdle();
+    }
+
+    function renderMedia() {
+      const asset = currentAsset();
+      pet.innerHTML = '';
+
+      if (!asset) {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'placeholder';
+        placeholder.innerHTML = `
+          <div class="dog" aria-hidden="true">
+            <span class="eye left"></span>
+            <span class="eye right"></span>
+            <span class="snout"><span class="nose"></span><span class="mouth"></span></span>
+          </div>
+        `;
+        pet.appendChild(placeholder);
+        showBubble('点击齿轮上传狗狗素材', 3200);
+        return;
+      }
+
+      if (asset.type === 'video') {
+        const video = document.createElement('video');
+        video.src = asset.url;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.controls = false;
+        pet.appendChild(video);
+        video.play().catch(() => {});
+      } else {
+        const image = document.createElement('img');
+        image.src = asset.url;
+        image.alt = asset.name || '狗狗素材';
+        pet.appendChild(image);
+      }
+    }
+
+    function renderActions() {
+      actions.innerHTML = '';
+      const list = state?.interactions?.length ? state.interactions : [];
+      for (const item of list.slice(0, 6)) {
+        const button = document.createElement('button');
+        button.className = 'action';
+        button.type = 'button';
+        button.title = item.label;
+        button.textContent = item.label;
+        button.addEventListener('pointerdown', (event) => event.stopPropagation());
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          interact(item);
+        });
+        actions.appendChild(button);
+      }
+    }
+
+    function interact(item = null) {
+      const action = item || pick(state?.interactions || []);
+      const replies = action?.replies?.length ? action.replies : ['汪！'];
+      showBubble(pick(replies), 2600);
+      animatePet();
+      scheduleIdle();
+    }
+
+    function showBubble(text, duration = 2400) {
+      bubble.textContent = text;
+      bubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        bubble.classList.remove('show');
+      }, duration);
+    }
+
+    function animatePet() {
+      const classes = ['interact-pop', 'interact-wiggle', 'interact-hop'];
+      pet.classList.remove(...classes);
+      void pet.offsetWidth;
+      pet.classList.add(pick(classes));
+      setTimeout(() => pet.classList.remove(...classes), 680);
+    }
+
+    function scheduleIdle() {
+      clearTimeout(idleTimer);
+      const messages = state?.idleMessages || [];
+      if (!messages.length) {
+        return;
+      }
+      idleTimer = setTimeout(() => {
+        showBubble(pick(messages), 3000);
+        scheduleIdle();
+      }, state.idleIntervalMs || 32000);
+    }
+
+    function isControlTarget(target) {
+      return target.closest('button') || target.closest('.hover-actions');
+    }
+
+    pet.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || isControlTarget(event.target)) {
+        return;
+      }
+      pointerDown = { x: event.screenX, y: event.screenY, id: event.pointerId };
+      hasDragged = false;
+      dragging = true;
+      pet.setPointerCapture(event.pointerId);
+      window.duduPet.startDrag();
+    });
+
+    pet.addEventListener('pointermove', (event) => {
+      if (!dragging || !pointerDown) {
+        return;
+      }
+      const moved = Math.hypot(event.screenX - pointerDown.x, event.screenY - pointerDown.y);
+      if (moved > 5) {
+        hasDragged = true;
+      }
+    });
+
+    pet.addEventListener('pointerup', (event) => {
+      if (!dragging) {
+        return;
+      }
+      dragging = false;
+      window.duduPet.stopDrag();
+      if (pointerDown?.id === event.pointerId) {
+        try {
+          pet.releasePointerCapture(event.pointerId);
+        } catch (_error) {}
+      }
+      pointerDown = null;
+      if (!hasDragged) {
+        interact();
+      }
+    });
+
+    pet.addEventListener('pointercancel', () => {
+      dragging = false;
+      pointerDown = null;
+      window.duduPet.stopDrag();
+    });
+
+    stage.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      window.duduPet.openContextMenu();
+    });
+
+    gear.addEventListener('click', (event) => {
+      event.stopPropagation();
+      window.duduPet.openPanel();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      window.duduPet.stopDrag();
+    });
+
+    window.duduPet.onStateUpdated(render);
+    window.duduPet.getState().then(render);
+  </script>
+</body>
+</html>

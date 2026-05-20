@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>嘟嘟土豆控制面板</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef4f3;
+      --line: #dce3ea;
+      --ink: #202a38;
+      --muted: #64748b;
+      --accent: #f36b2d;
+      --accent-soft: #fff0e7;
+      --green: #2ea889;
+      --danger: #d94141;
+      --shadow: 0 16px 36px rgba(31, 41, 55, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.1fr);
+      gap: 18px;
+      padding: 20px 28px 28px;
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .section + .section {
+      margin-top: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .section-body {
+      padding: 16px 18px 18px;
+    }
+
+    .btn {
+      min-height: 36px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #e7edf3;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(31, 41, 55, 0.1);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--line);
+    }
+
+    .btn.danger {
+      background: #fff1f1;
+      color: var(--danger);
+      border-color: #ffd4d4;
+    }
+
+    .btn.icon {
+      width: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .asset-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .asset-item {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .asset-item.active {
+      border-color: rgba(243, 107, 45, 0.6);
+      background: var(--accent-soft);
+    }
+
+    .thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb.missing {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .asset-name {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .asset-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .asset-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .empty {
+      min-height: 148px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #c7d2df;
+      border-radius: 8px;
+      background: #fbfcfe;
+      padding: 18px;
+      line-height: 1.6;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #3a4758;
+      font-weight: 700;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+      color: var(--ink);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    textarea:focus,
+    input:focus {
+      border-color: rgba(46, 168, 137, 0.72);
+      box-shadow: 0 0 0 3px rgba(46, 168, 137, 0.12);
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 80px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .interaction-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .interaction {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .interaction-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status {
+      color: var(--green);
+      min-width: 92px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .two-fields {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 820px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .asset-item {
+        grid-template-columns: 64px 1fr;
+      }
+
+      .asset-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>嘟嘟土豆控制面板</h1>
+        <p class="sub" id="storage"></p>
+      </div>
+      <div class="header-actions">
+        <span class="status" id="status"></span>
+        <button class="btn ghost" id="resetPosition" type="button" title="重置桌宠位置">↘ 归位</button>
+        <button class="btn primary" id="upload" type="button" title="上传素材">＋ 上传素材</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div>
+        <section class="section">
+          <div class="section-head">
+            <h2>素材库</h2>
+            <span class="hint">webp / webm / mp4 / mov / gif</span>
+          </div>
+          <div class="section-body">
+            <div class="asset-list" id="assetList"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>显示设置</h2>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label for="petSize">桌宠大小</label>
+              <div class="range-row">
+                <input id="petSize" type="range" min="140" max="420" step="10">
+                <input id="petSizeNumber" type="number" min="140" max="420" step="10">
+              </div>
+            </div>
+            <div class="field">
+              <label for="idleInterval">闲置消息间隔（秒）</label>
+              <input id="idleInterval" type="number" min="10" max="180" step="5">
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="section">
+          <div class="section-head">
+            <h2>互动按钮</h2>
+            <button class="btn ghost" id="addInteraction" type="button" title="新增互动">＋ 新增</button>
+          </div>
+          <div class="section-body">
+            <div class="interaction-list" id="interactionList"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>闲置自动消息</h2>
+          </div>
+          <div class="section-body">
+            <div class="field">
+              <label for="idleMessages">每行一条，桌宠空闲时随机显示</label>
+              <textarea id="idleMessages"></textarea>
+            </div>
+            <p class="hint">所有配置和上传素材会保存在本机 Electron userData 目录，离线可用。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const assetList = document.getElementById('assetList');
+    const interactionList = document.getElementById('interactionList');
+    const upload = document.getElementById('upload');
+    const resetPosition = document.getElementById('resetPosition');
+    const petSize = document.getElementById('petSize');
+    const petSizeNumber = document.getElementById('petSizeNumber');
+    const idleInterval = document.getElementById('idleInterval');
+    const idleMessages = document.getElementById('idleMessages');
+    const addInteraction = document.getElementById('addInteraction');
+    const statusText = document.getElementById('status');
+    const storage = document.getElementById('storage');
+
+    let state = null;
+    let saveTimer = null;
+    let localInteractionDraft = null;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(nextState) {
+      state = nextState;
+      storage.textContent = `本地存储：${state.storagePath}`;
+      petSize.value = state.petSize;
+      petSizeNumber.value = state.petSize;
+      idleInterval.value = Math.round((state.idleIntervalMs || 32000) / 1000);
+      idleMessages.value = (state.idleMessages || []).join('\n');
+      localInteractionDraft = (state.interactions || []).map((item) => ({
+        id: item.id,
+        label: item.label,
+        replies: [...item.replies]
+      }));
+      renderAssets();
+      renderInteractions();
+    }
+
+    function renderAssets() {
+      const assets = state.assets || [];
+      if (!assets.length) {
+        assetList.innerHTML = `
+          <div class="empty">
+            <div>
+              <strong>还没有自定义素材</strong><br>
+              上传狗狗视频、GIF 或 WebP 后，桌宠会立即切换。
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      assetList.innerHTML = assets.map((asset) => {
+        const active = asset.id === state.currentAssetId;
+        const thumb = asset.exists && asset.url
+          ? asset.type === 'video'
+            ? `<video class="thumb" src="${asset.url}" muted loop autoplay playsinline></video>`
+            : `<img class="thumb" src="${asset.url}" alt="${escapeHtml(asset.name)}">`
+          : `<div class="thumb missing">文件缺失</div>`;
+
+        return `
+          <article class="asset-item ${active ? 'active' : ''}">
+            ${thumb}
+            <div>
+              <p class="asset-name">${escapeHtml(asset.name)}</p>
+              <div class="asset-meta">${asset.type === 'video' ? '视频' : '图片'} · ${active ? '当前展示' : '可切换'}</div>
+            </div>
+            <div class="asset-actions">
+              <button class="btn ghost" data-switch="${asset.id}" type="button" title="切换到此素材">✓</button>
+              <button class="btn danger icon" data-delete="${asset.id}" type="button" title="删除素材">×</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      assetList.querySelectorAll('[data-switch]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          await savePatch({ currentAssetId: button.dataset.switch });
+        });
+      });
+
+      assetList.querySelectorAll('[data-delete]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const asset = state.assets.find((item) => item.id === button.dataset.delete);
+          if (!confirm(`删除素材「${asset?.name || ''}」？`)) {
+            return;
+          }
+          try {
+            setStatus('删除中...');
+            state = await window.duduPet.deleteAsset(button.dataset.delete);
+            render(state);
+            setStatus('已删除');
+          } catch (error) {
+            setStatus(error.message || '删除失败');
+          }
+        });
+      });
+    }
+
+    function renderInteractions() {
+      const list = localInteractionDraft || [];
+      interactionList.innerHTML = list.map((item, index) => `
+        <div class="interaction" data-index="${index}">
+          <div class="interaction-top">
+            <input type="text" value="${escapeHtml(item.label)}" maxlength="12" aria-label="按钮名称">
+            <button class="btn danger icon" type="button" data-remove="${index}" title="删除互动">×</button>
+          </div>
+          <textarea aria-label="随机回应文案">${escapeHtml((item.replies || []).join('\n'))}</textarea>
+        </div>
+      `).join('');
+
+      interactionList.querySelectorAll('.interaction').forEach((box) => {
+        const index = Number(box.dataset.index);
+        const nameInput = box.querySelector('input');
+        const repliesInput = box.querySelector('textarea');
+
+        nameInput.addEventListener('input', () => {
+          localInteractionDraft[index].label = nameInput.value;
+          scheduleSettingsSave();
+        });
+
+        repliesInput.addEventListener('input', () => {
+          localInteractionDraft[index].replies = lines(repliesInput.value);
+          scheduleSettingsSave();
+        });
+      });
+
+      interactionList.querySelectorAll('[data-remove]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const index = Number(button.dataset.remove);
+          localInteractionDraft.splice(index, 1);
+          renderInteractions();
+          scheduleSettingsSave(80);
+        });
+      });
+    }
+
+    function lines(value) {
+      return String(value)
+        .split(/\r?\n/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function validInteractions() {
+      return (localInteractionDraft || [])
+        .map((item) => ({
+          id: item.id || `action-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          label: String(item.label || '').trim(),
+          replies: lines((item.replies || []).join('\n'))
+        }))
+        .filter((item) => item.label && item.replies.length);
+    }
+
+    function scheduleSettingsSave(delay = 450) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => savePatch(collectSettings()), delay);
+    }
+
+    function collectSettings() {
+      return {
+        petSize: Number(petSize.value),
+        idleIntervalMs: Number(idleInterval.value) * 1000,
+        idleMessages: lines(idleMessages.value),
+        interactions: validInteractions()
+      };
+    }
+
+    async function savePatch(patch) {
+      try {
+        setStatus('保存中...');
+        const nextState = await window.duduPet.updateSettings(patch);
+        state = nextState;
+        petSize.value = state.petSize;
+        petSizeNumber.value = state.petSize;
+        renderAssets();
+        setStatus('已实时生效');
+        return nextState;
+      } catch (error) {
+        setStatus(error.message || '保存失败');
+        throw error;
+      }
+    }
+
+    function setStatus(text) {
+      statusText.textContent = text;
+      if (text) {
+        setTimeout(() => {
+          if (statusText.textContent === text) {
+            statusText.textContent = '';
+          }
+        }, 2200);
+      }
+    }
+
+    upload.addEventListener('click', async () => {
+      try {
+        setStatus('选择素材...');
+        state = await window.duduPet.addAsset();
+        render(state);
+        setStatus('素材已添加');
+      } catch (error) {
+        setStatus(error.message || '上传失败');
+      }
+    });
+
+    resetPosition.addEventListener('click', async () => {
+      await window.duduPet.resetPosition();
+      setStatus('已归位');
+    });
+
+    petSize.addEventListener('input', () => {
+      petSizeNumber.value = petSize.value;
+      scheduleSettingsSave(120);
+    });
+
+    petSizeNumber.addEventListener('input', () => {
+      const value = Math.min(420, Math.max(140, Number(petSizeNumber.value || 220)));
+      petSize.value = value;
+      scheduleSettingsSave(120);
+    });
+
+    idleInterval.addEventListener('input', () => scheduleSettingsSave());
+    idleMessages.addEventListener('input', () => scheduleSettingsSave());
+
+    addInteraction.addEventListener('click', () => {
+      localInteractionDraft.push({
+        id: `action-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        label: '互动',
+        replies: ['土豆收到啦']
+      });
+      renderInteractions();
+      scheduleSettingsSave(80);
+    });
+
+    window.duduPet.onStateUpdated((nextState) => {
+      if (document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'INPUT') {
+        state = nextState;
+        renderAssets();
+        return;
+      }
+      render(nextState);
+    });
+
+    window.duduPet.getState().then(render);
+  </script>
+</body>
+</html>

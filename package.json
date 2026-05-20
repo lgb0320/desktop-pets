@@ -1,0 +1,22 @@
+{
+  "name": "dudu-potato-desktop-pet",
+  "version": "1.0.0",
+  "description": "嘟嘟土豆 Windows 桌面宠物 App",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "electron",
+    "desktop-pet",
+    "windows",
+    "dog"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^30.5.1"
+  }
+}
